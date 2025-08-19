@@ -45,7 +45,7 @@ builder.Services.AddSwaggerGen();
 // {
 //     var loggerFactory = sp.GetRequiredService<ILoggerFactory>();
 //     var logger = loggerFactory.CreateLogger("Redis");
-    
+
 //     try
 //     {
 //         var connectionString = builder.Configuration.GetConnectionString("redis");
@@ -59,7 +59,7 @@ builder.Services.AddSwaggerGen();
 
 //         var config = ConfigurationOptions.Parse(connectionString);
 //         config.AbortOnConnectFail = false;
-        
+
 //         var multiplexer = ConnectionMultiplexer.Connect(config);
 //         logger.LogInformation("Redis connection established successfully");
 //         return multiplexer;
@@ -94,10 +94,10 @@ app.MapGet("/weatherforecast", (ILoggerFactory loggerFactory) =>
 {
     using var activity = activitySource.StartActivity("GetWeatherForecast");
     var logger = loggerFactory.CreateLogger("WeatherAPI");
-    
+
     activity?.SetTag("endpoint", "/weatherforecast");
     logger.LogInformation("WeatherForecast endpoint called");
-    
+
     var forecast = Enumerable.Range(1, 5).Select(index =>
         new WeatherForecast
         (
@@ -106,7 +106,7 @@ app.MapGet("/weatherforecast", (ILoggerFactory loggerFactory) =>
             summaries[Random.Shared.Next(summaries.Length)]
         ))
         .ToArray();
-    
+
     activity?.SetTag("forecast.count", forecast.Length);
     return forecast;
 })
@@ -118,9 +118,9 @@ app.MapGet("/debug/config", (IConfiguration config, ILoggerFactory loggerFactory
 {
     using var activity = activitySource.StartActivity("DebugConfig");
     var logger = loggerFactory.CreateLogger("Debug");
-    
+
     logger.LogInformation("Debug config endpoint called");
-    
+
     var debugInfo = new
     {
         Environment = app.Environment.EnvironmentName,
@@ -128,7 +128,7 @@ app.MapGet("/debug/config", (IConfiguration config, ILoggerFactory loggerFactory
         ASPNETCORE_ENVIRONMENT = config["ASPNETCORE_ENVIRONMENT"] ?? "not set",
         RedisConnectionString = config.GetConnectionString("redis") != null ? "configured" : "not configured"
     };
-    
+
     return debugInfo;
 })
 .WithName("DebugConfig")
@@ -139,21 +139,21 @@ app.MapGet("/debug/config", (IConfiguration config, ILoggerFactory loggerFactory
 // app.MapGet("/redis-test", async (IConnectionMultiplexer redis, ILogger<IConnectionMultiplexer> logger) =>
 // {
 //     using var activity = activitySource.StartActivity("RedisTest");
-    
+
 //     try
 //     {
 //         var database = redis.GetDatabase();
 //         var key = $"test-key-{DateTime.Now:HHmmss}";
 //         var value = "hello from redis";
-        
+
 //         activity?.SetTag("redis.operation", "SET");
 //         activity?.SetTag("redis.key", key);
-        
+
 //         await database.StringSetAsync(key, value, TimeSpan.FromMinutes(5));
 //         var retrievedValue = await database.StringGetAsync(key);
-        
+
 //         activity?.SetTag("redis.value", retrievedValue.ToString());
-        
+
 //         var result = new { 
 //             Key = key, 
 //             OriginalValue = value, 
@@ -161,7 +161,7 @@ app.MapGet("/debug/config", (IConfiguration config, ILoggerFactory loggerFactory
 //             Success = true,
 //             Timestamp = DateTime.UtcNow
 //         };
-        
+
 //         logger.LogInformation("Redis test completed successfully");
 //         return Results.Ok(result);
 //     }
